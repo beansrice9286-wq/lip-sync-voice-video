@@ -1,0 +1,15 @@
+[project]
+name = "lip-sync-voice-video"
+version = "1.0.0"
+description = "Performance lip-sync toolkit: FFmpeg stitch + mouth-motion prompts (no paid phoneme APIs)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "voice_Video" }]
+keywords = ["lip-sync", "ffmpeg", "music-video", "voice-to-video"]
+
+[project.scripts]
+lip-sync = "lip_sync.main:main"
+
+[tool.setuptools.packages.find]
+include = ["lip_sync*"]
