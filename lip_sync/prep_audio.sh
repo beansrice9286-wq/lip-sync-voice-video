@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
-# prep_audio.sh <input> <duration_s> <output_wav>
+# prep_audio.sh <input> <duration_s> <output_wav> [extra lip_sync flags...]
+# Delegates to the Python CLI so normalize, --start, and sample-rate stay in one place.
+# Extra flags are forwarded, for example: --no-normalize --start 30 --sample-rate 44100
 set -euo pipefail
-IN="${1:?}"; DUR="${2:?}"; OUT="${3:?}"
-mkdir -p "$(dirname "$OUT")"
-ffmpeg -y -i "$IN" -t "$DUR" -ac 2 -ar 44100 "$OUT" 2>/dev/null
-echo "voice_Video audio ready: $OUT ($(stat -c%s "$OUT") bytes)"
+IN="${1:?input}"
+DUR="${2:?duration_s}"
+OUT="${3:?output}"
+shift 3
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+exec python3 "$ROOT/lip_sync/main.py" prep-audio -i "$IN" -d "$DUR" -o "$OUT" "$@"

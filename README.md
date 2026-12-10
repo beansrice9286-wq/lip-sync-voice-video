@@ -12,11 +12,13 @@ song/voice  +  character clips  →  lip_sync/main.py  →  final.mp4
 ## Install
 
 ```bash
-git clone https://github.com/<you>/lip-sync-voice-video.git
+git clone https://github.com/beansrice9286-wq/lip-sync-voice-video.git
 cd lip-sync-voice-video
 # needs: python3, ffmpeg, ffprobe
 python3 lip_sync/main.py info
 ```
+
+`info` prints the policy and the tool version.
 
 ## Quick start
 
@@ -42,11 +44,49 @@ python3 lip_sync/main.py pipeline \
 
 | Command | Purpose |
 |---------|---------|
-| `info` | Print tool policy |
-| `prep-audio` | Trim/normalize audio window |
-| `extract` | Pull keyframes for re-animation |
-| `stitch` | Concat clips + mux audio → 1280×720 |
+| `info` | Print tool policy and version |
+| `prep-audio` | Trim a window and loudness-normalize it |
+| `extract` | Pull keyframes, including the last frame, as JPEG or PNG |
+| `stitch` | Concat clips and mux audio (stream-copy when the clips already match) |
 | `pipeline` | Audio prep + frames + remux from one source |
+
+Timestamps past the end of a clip are clamped to the last frame, so the default `1.5,17,37` extract still works on clips shorter than 37s.
+
+### Flags you will actually use
+
+```bash
+# Window starting 30s in. Loudness-normalized. Source sample rate kept.
+python3 lip_sync/main.py prep-audio -i song.wav -d 45 --start 30 -o audio45.wav
+
+# Force the old 44.1 kHz resample, or skip normalize.
+python3 lip_sync/main.py prep-audio -i song.wav -d 45 --sample-rate 44100 -o audio45.wav
+python3 lip_sync/main.py prep-audio -i song.wav -d 15 --no-normalize -o clip.wav
+
+# Last frame as PNG (the usual start frame for the next clip).
+python3 lip_sync/main.py extract -v clip.mp4 -t last --format png --outdir frames/
+python3 lip_sync/main.py extract -v clip.mp4 -t 1.5,last --format png --outdir frames/
+
+# Stream-copy video when every clip is already 1280×720 / 24fps / yuv420p H.264.
+# Audio stays at the source sample rate instead of being resampled to 48 kHz.
+python3 lip_sync/main.py stitch -a audio45.wav -c c1.mp4 c2.mp4 -o final.mp4
+
+# Lossless audio, or copy the audio bitstream, and cut to the shorter stream.
+python3 lip_sync/main.py stitch -a audio45.wav -c c1.mp4 c2.mp4 -o final.mp4 \
+  --audio-codec alac --shortest
+
+# Per-clip trim (START:DURATION, one per clip) or a short video crossfade.
+# Both re-encode. A length mismatch prints a warning either way.
+python3 lip_sync/main.py stitch -a audio45.wav -c c1.mp4 c2.mp4 -o final.mp4 \
+  --trim 0:15 --trim 0.2:14.5
+python3 lip_sync/main.py stitch -a audio45.wav -c c1.mp4 c2.mp4 -o final.mp4 \
+  --crossfade 0.4
+```
+
+`--speed 2` plays every clip twice as fast (this also re-encodes).
+
+`stitch --video-mode copy` refuses to scale and will not re-encode. `encode` always re-encodes to the requested size (default 1280×720). `auto` (the default) copies only when that would not change the picture.
+
+Shell wrappers `lip_sync/prep_audio.sh` and `lip_sync/stitch_voice_Video.sh` call this CLI. Extra flags on the prep script are forwarded.
 
 ## Docs
 

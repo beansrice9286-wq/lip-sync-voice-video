@@ -13,4 +13,13 @@ jobs:
       - name: Tool info
         run: python3 lip_sync/main.py info
       - name: Help
-        run: python3 lip_sync/main.py -h
+        run: |
+          python3 lip_sync/main.py -h
+          python3 lip_sync/main.py prep-audio -h
+          python3 lip_sync/main.py extract -h
+          python3 lip_sync/main.py stitch -h
+          python3 lip_sync/main.py pipeline -h
+      - name: Unit checks
+        run: python3 -m unittest tests/test_cli.py
+      - name: Short-clip, last-frame, and stitch smoke
+        run: bash tests/smoke.sh
