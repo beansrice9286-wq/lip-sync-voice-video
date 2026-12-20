@@ -88,6 +88,21 @@ python3 lip_sync/main.py stitch -a audio45.wav -c c1.mp4 c2.mp4 -o final.mp4 \
 
 Shell wrappers `lip_sync/prep_audio.sh` and `lip_sync/stitch_voice_Video.sh` call this CLI. Extra flags on the prep script are forwarded.
 
+## Prompt builder
+
+A browser page builds one Grok Imagine prompt and one Muse prompt per lyric line, then lets you play the generated clip against the song and nudge sync by up to one second.
+
+```bash
+python3 -m http.server 4173 --directory web
+# open http://127.0.0.1:4173
+```
+
+Photo, audio, and video stay in the browser. Form fields and the sync offset are saved in local storage. There is no API key in the page. `Try generation` returns a mock result until a server-side generator is wired.
+
+```bash
+node --test tests/prompts.test.mjs
+```
+
 ## Docs
 
 - [code-entry.md](docs/code-entry.md) — architecture & entry points  

@@ -38,6 +38,7 @@ bash lip_sync/stitch_voice_Video.sh final.mp4 audio45.wav c1.mp4 c2.mp4
 | Layer | Responsibility |
 |--------|----------------|
 | Character + mouth-motion video | Your image/video model (e.g. Grok Imagine `image_to_video` with lip-sync prompts) |
+| Lyric-line prompts and sync preview | **`web/`** (browser only; no API key) |
 | Audio trim · frame extract · stitch · remux | **`lip_sync/main.py`** (FFmpeg) |
 
 ## Policy
