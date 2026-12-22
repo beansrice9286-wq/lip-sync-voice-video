@@ -17,3 +17,11 @@ Close talking-head, subject speaking to camera with natural conversational lip m
 ## Character lock template
 Append identity locks after the motion prompt, e.g.:
 `Keep face identity fixed: [hair], [features], [accessories]. Do not change proportions.`
+
+## One lyric line, timed for later audio
+
+For a clip you will line up with a song afterward, keep one lyric line, face to camera, and the mouth visible. Trim the audio to about 4 to 8 seconds first.
+
+The browser builder in `web/` writes a Grok Imagine prompt and a Muse prompt from the photo, outfit, stage style, clip window, and that lyric. Mouth stays closed before the first word and opens on the first syllable. Hands stay off the mouth. No subtitles.
+
+Serve it with `python3 -m http.server 4173 --directory web`.
